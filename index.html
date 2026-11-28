@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>I’m sorry</title>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6e9ee;--card:#fffafb;--ink:#3a2433;--soft:#8a6a7b;--accent:#c2456b;--glow:rgba(194,69,107,.18);color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#1a1424;--card:#241b33;--ink:#f3e6ee;--soft:#b79db0;--accent:#ff8fab;--glow:rgba(255,143,171,.18);color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{min-height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Newsreader",Georgia,serif;display:grid;place-items:center;padding:20px;
+background-image:radial-gradient(60% 50% at 50% 38%,var(--glow),transparent 70%);background-attachment:fixed}
+main{width:min(94vw,520px);background:var(--card);border-radius:28px;padding:36px 28px 30px;text-align:center;min-height:420px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 20px 60px var(--glow)}
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding-bottom:22px}
+figure{margin:0;animation:in .7s ease both}
+figure img{display:block;width:100%;max-width:300px;max-height:240px;object-fit:cover;border-radius:16px;transform:rotate(-1.5deg);box-shadow:0 8px 24px var(--glow)}
+figcaption{font-family:"Caveat","Segoe Script",cursive;font-size:1.4rem;color:var(--soft);margin-top:8px}
+.line{font-size:clamp(1.5rem,5.4vw,2.1rem);line-height:1.3;margin:0;animation:in .7s ease both}
+.line.big{font-style:italic;color:var(--accent);font-size:clamp(2rem,7vw,2.7rem)}
+.sign{font-family:"Caveat","Segoe Script",cursive;font-size:1.9rem;color:var(--accent);display:block;margin-top:12px}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.dots{display:flex;gap:8px;justify-content:center;margin-bottom:20px}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--soft);opacity:.3;transition:.3s}
+.dots i.on{opacity:1;background:var(--accent);transform:scale(1.3)}
+.row{display:flex;gap:14px;justify-content:center;align-items:center;min-height:52px}
+button{font:inherit;font-size:1.1rem;border:0;border-radius:999px;padding:13px 30px;cursor:pointer;color:#fff;background:var(--accent);transition:transform .25s ease}
+button:hover{transform:scale(1.04)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+button.ghost{background:transparent;color:var(--soft);border:1.5px solid var(--soft)}
+#mute{display:none;position:fixed;top:14px;right:14px;padding:8px 16px;font-size:.95rem}
+#song{display:none;margin-top:16px;color:var(--accent);text-decoration:none;font-size:1.05rem}
+.hearts{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.hearts span{position:absolute;bottom:-40px;color:var(--accent);animation:rise linear forwards}
+@keyframes rise{to{transform:translateY(-110vh) rotate(25deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.line,figure{animation:none}.hearts{display:none}}
+</style>
+</head>
+<body>
+<main>
+  <div class="stage" id="stage" aria-live="polite"></div>
+  <div>
+    <div class="dots" id="dots"></div>
+    <div class="row" id="row"></div>
+    <a id="song" target="_blank" rel="noopener">♫ Our song</a>
+  </div>
+</main>
+<button id="mute" class="ghost" aria-label="Toggle music">♪ Music on</button>
+<div class="hearts" id="hearts" aria-hidden="true"></div>
+
+<script>
+/* ============ EDIT THIS PART ============ */
+var NAME = "Shreya";                 // her name (or a nickname)
+var FROM = "Yours, Aritra";         // sign-off on the last screen
+var MUSIC = "music/song.mp3";                     // background music file, e.g. "music/song.mp3" (leave empty for none)
+var SONG_URL = "https://open.spotify.com/track/7vdZg0gUvv9b8xe3QRLfCP?si=4AYzOwB6T1mL3jnNV4Bt5w&utm_source=whatsapp&sci=spotify%3Acard-config%3A6Cnxq8wRNo40ZxYC2doXd8";                  // paste your Spotify link between the quotes, or leave empty
+var PHOTOS = [                      // file names must match files in the "photos" folder
+  { src: "photos/1.jpg", caption: "Our first selfie. Back in 2020" },
+  { src: "photos/2.jpg", caption: "2024 Durgapujo. Photo took after a massive fight :(" },
+  { src: "photos/3.jpg", caption: "Ratrebela lukiye KGP theke kolkata ese. Jan'24" },
+  { src: "photos/4.jpg", caption: "Covid er somoy barite lukiye dekha kora!" },
+  { src: "photos/5.jpg", caption: "Barite mithye bole Kolkata ghurte. 1st time." },
+  { src: "photos/6.jpg", caption: "My fav photo of us till now... we look cute together" },
+];
+var LINES = [                       // keep the last line as the question
+  "Hey " + NAME + ".",
+  "I’m sorry.",
+  "I know I hurt you, and I won’t hide behind excuses.",
+  "Yes, I'm afraid to lose you, but I am more afraid to hurt you.",
+  "I’ll listen better, and I’ll choose kinder words.",
+  "I’d love a chance to make it up to you.",
+  "Will you forgive me?"
+];
+var THANKS = "I’ll make it up to you very soon. Plan is on me.";
+/* ========================================= */
+
+var i = 0, stage = document.getElementById("stage"), row = document.getElementById("row"), dots = document.getElementById("dots");
+LINES.forEach(function(){ dots.appendChild(document.createElement("i")); });
+if (SONG_URL) { var s = document.getElementById("song"); s.href = SONG_URL; s.style.display = "inline-block"; }
+
+var audio = null, mute = document.getElementById("mute");
+if (MUSIC) {
+  audio = new Audio(MUSIC); audio.loop = true; audio.volume = 0.5;
+  mute.onclick = function(){
+    if (audio.paused) { audio.play(); mute.textContent = "♪ Music on"; }
+    else { audio.pause(); mute.textContent = "♪ Music off"; }
+  };
+}
+function startMusic() {
+  if (audio && audio.paused && !audio.dataset.started) {
+    audio.dataset.started = "1";
+    audio.play().then(function(){ mute.style.display = "block"; }).catch(function(){});
+  }
+}
+function photo(n) {
+  if (!PHOTOS.length) return null;
+  var p = PHOTOS[n % PHOTOS.length];
+  var f = document.createElement("figure"), im = document.createElement("img");
+  im.src = p.src; im.alt = p.caption || "Us";
+  f.appendChild(im);
+  if (p.caption) { var c = document.createElement("figcaption"); c.textContent = p.caption; f.appendChild(c); }
+  return f;
+}
+
+function show() {
+  var last = i === LINES.length - 1;
+  stage.innerHTML = "";
+  var f = i > 0 ? photo(i - 1) : null;
+  if (f) stage.appendChild(f);
+  var p = document.createElement("p");
+  p.className = "line" + (i === 1 || last ? " big" : "");
+  p.textContent = LINES[i];
+  stage.appendChild(p);
+  [].forEach.call(dots.children, function(d, k){ d.className = k <= i ? "on" : ""; });
+  row.innerHTML = "";
+  if (!last) {
+    var b = document.createElement("button");
+    b.textContent = i === 0 ? "Read this" : "Next";
+    b.onclick = function(){ startMusic(); i++; show(); };
+    row.appendChild(b); b.focus({preventScroll:true});
+  } else ask();
+}
+
+function ask() {
+  var yes = document.createElement("button"); yes.textContent = "Yes";
+  var no = document.createElement("button"); no.textContent = "No"; no.className = "ghost";
+  var tries = 0, scale = 1, msgs = ["No","Are you sure?","Please?","Think again","Pretty please","Really?","I’ll bring dessert","You’re smiling, aren’t you","One more chance?","I said sorry!","Don’t do this to me","I’m getting tiny","Last chance","Okay, Yes"];
+  function dodge(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    tries++;
+    no.textContent = msgs[tries];
+    if (tries >= msgs.length - 1) {
+      no.removeEventListener("pointerenter", dodge);
+      no.removeEventListener("click", dodge);
+      no.style.transform = "none"; no.className = ""; no.onclick = celebrate;
+      yes.style.display = "none";
+      return;
+    }
+    scale = Math.max(.65, scale - .05);
+    no.style.transform = "translate(" + (Math.random()-.5)*200 + "px," + (Math.random()-.5)*110 + "px) scale(" + scale + ")";
+    yes.style.transform = "scale(" + Math.min(1.35, 1 + tries*.03) + ")";
+  }
+  no.addEventListener("pointerenter", dodge);
+  no.addEventListener("click", dodge);
+  yes.onclick = celebrate;
+  row.appendChild(yes); row.appendChild(no);
+}
+
+function celebrate() {
+  stage.innerHTML = "";
+  var f = photo(PHOTOS.length); if (f) stage.appendChild(f);
+  var w = document.createElement("div");
+  w.innerHTML = '<p class="line big"></p><p class="line" style="font-size:1.3rem;margin-top:12px;color:var(--soft)"></p><span class="sign"></span>';
+  w.children[0].textContent = "Thank you, " + NAME + ". ♥";
+  w.children[1].textContent = THANKS;
+  w.children[2].textContent = FROM;
+  stage.appendChild(w);
+  row.innerHTML = "";
+  [].forEach.call(dots.children, function(d){ d.className = "on"; });
+  var h = document.getElementById("hearts");
+  for (var k = 0; k < 44; k++) {
+    var e = document.createElement("span"); e.textContent = "♥";
+    e.style.left = Math.random()*100 + "vw";
+    e.style.fontSize = (14 + Math.random()*26) + "px";
+    e.style.animationDuration = (3 + Math.random()*3.5) + "s";
+    e.style.animationDelay = (Math.random()*1.2) + "s";
+    e.style.opacity = .5 + Math.random()*.5;
+    h.appendChild(e);
+  }
+  setTimeout(function(){ h.innerHTML = ""; }, 9000);
+}
+show();
+</script>
+</body>
+</html>
